@@ -1,0 +1,110 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>Edit Tour - Admin</title>
+
+    <section>
+        <div class="container mt-5 mb-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card shadow border-0">
+                        <div class="card-header bg-primary text-white py-3 border-0">
+                            <h3 class="mb-0 text-center fw-bold">📝 Edit Tour: <span th:text="${tour.title}"></span></h3>
+                        </div>
+                        <div class="card-body p-4 p-md-5">
+                            <form th:action="@{/admin/tours/edit/{id}(id=${tour.id})}" th:object="${tour}" method="post">
+
+                                <div class="row g-4">
+                                    <div class="col-md-7">
+                                        <h5 class="border-bottom pb-2 mb-3 fw-bold text-muted">Tour Information</h5>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Title</label>
+                                            <input type="text" th:field="*{title}" class="form-control border-primary" th:errorclass="is-invalid"/>
+                                            <div th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="invalid-feedback"></div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Description</label>
+                                            <textarea th:field="*{description}" class="form-control" rows="6"></textarea>
+                                            <div th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-danger small"></div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Price per person (USD)</label>
+                                                <input type="number" step="0.01" th:field="*{pricePerPerson}" class="form-control"/>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Image URL</label>
+                                                <input type="text" th:field="*{imageUrl}" class="form-control text-primary small"/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-5">
+                                        <h5 class="border-bottom pb-2 mb-3 fw-bold text-muted">Logistics</h5>
+                                        <div class="row mb-3">
+                                            <div class="col-6">
+                                                <label class="form-label small fw-bold">Start Date</label>
+                                                <input type="date" th:field="*{startDate}" class="form-control"/>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small fw-bold">End Date</label>
+                                                <input type="date" th:field="*{endDate}" class="form-control"/>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Category</label>
+                                            <select th:field="*{categoryId}" class="form-select">
+                                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-3 p-3 bg-light rounded border border-warning">
+                                            <label class="form-label fw-bold text-warning-emphasis">Change Location</label>
+                                            <select th:field="*{countryId}" id="editCountryId" class="form-select mb-2 shadow-sm" onchange="filterEditCities()">
+                                                <option th:each="c : ${countries}" th:value="${c.id}" th:text="${c.name}"></option>
+                                            </select>
+                                            <select th:field="*{cityId}" id="editCityId" class="form-select shadow-sm">
+                                                <option th:each="city : ${cities}" th:value="${city.id}" th:text="${city.name}"
+                                                        th:data-country-id="${city.countryId}"></option>
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Included Additions</label>
+                                            <div class="bg-white p-3 rounded border" style="max-height: 140px; overflow-y: auto;">
+                                                <div th:each="add : ${additions}" class="form-check">
+                                                    <input type="checkbox" th:field="*{additionIds}" th:value="${add.id}" th:id="'edit_add_' + ${add.id}" class="form-check-input"/>
+                                                    <label th:for="'edit_add_' + ${add.id}" th:text="${add.name}" class="form-check-label small"></label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-center gap-3 mt-4 border-top pt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg px-5 shadow">Update Tour</button>
+                                    <a th:href="@{/admin/tours/list}" class="btn btn-outline-secondary btn-lg px-5">Cancel</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function filterEditCities() {
+                const countrySelect = document.getElementById('editCountryId');
+                const citySelect = document.getElementById('editCityId');
+                const selectedCountry = countrySelect.value;
+                for (let i = 0; i < citySelect.options.length; i++) {
+                    const option = citySelect.options[i];
+                    const countryId = option.getAttribute('data-country-id');
+                    option.style.display = (countryId === selectedCountry || option.value === "") ? 'block' : 'none';
+                }
+            }
+            document.addEventListener('DOMContentLoaded', filterEditCities);
+        </script>
+    </section>
+</th:block>

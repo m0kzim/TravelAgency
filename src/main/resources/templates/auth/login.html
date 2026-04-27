@@ -1,0 +1,46 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>Login - TravelAgency</title>
+
+    <section>
+        <div class="d-flex align-items-center justify-content-center" style="min-height: 75vh;">
+            <div class="col-md-6 col-lg-4">
+
+                <h2 class="text-center mb-4 fw-bold">Login</h2>
+
+                <div class="card shadow border-0 p-4">
+                    <form th:action="@{/login}" th:object="${userLoginDto}" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email:</label>
+                            <input type="email" th:field="*{email}" class="form-control shadow-none" placeholder="your@email.com" required/>
+                            <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-danger small mt-1"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Password:</label>
+                            <input type="password" th:field="*{password}" class="form-control shadow-none" placeholder="••••••••" required/>
+                            <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger small mt-1"></div>
+                        </div>
+
+                        <div th:if="${param.error != null and !#fields.hasErrors('*')}" class="alert alert-danger py-2 small mt-2">
+                            Invalid email or password.
+                        </div>
+
+                        <div class="d-grid gap-2 mb-4 mt-4">
+                            <button type="submit" class="btn btn-primary fw-bold">Login</button>
+                        </div>
+
+                        <hr class="text-muted mb-4">
+
+                        <div class="d-flex gap-2">
+                            <a th:href="@{/oauth2/authorization/google}" class="btn btn-outline-danger flex-fill shadow-sm">
+                                <i class="bi bi-google me-1"></i> Google
+                            </a>
+                            <a th:href="@{/register}" class="btn btn-outline-success flex-fill shadow-sm">Register</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>

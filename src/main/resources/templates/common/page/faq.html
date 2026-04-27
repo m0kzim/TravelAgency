@@ -1,0 +1,78 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>FAQ - Frequently Asked Questions</title>
+
+    <section>
+        <div class="container mt-5">
+            <h1 class="text-center fw-bold mb-5">Frequently Asked Questions</h1>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="accordion shadow-sm" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                    How can I book a tour?
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    You can browse available tours and reserve directly through our website by clicking the "Reserve" button on the tour details page.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                    Can I cancel my reservation?
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Yes, you can cancel your reservation in your profile under <strong>"My Reservations"</strong>.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                    Do you offer group discounts?
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Absolutely! Contact us via email or phone for more details on group packages and special offers.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 p-4 bg-light rounded shadow-sm border">
+                        <h2 class="text-center mb-4 h4">Still have questions?</h2>
+
+                        <div th:if="${faqInfoMsg}" class="alert alert-success text-center" th:text="${faqInfoMsg}"></div>
+
+                        <form th:action="@{/faq/send}" th:object="${request}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small">Your Email:</label>
+                                <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid" placeholder="example@mail.com"/>
+                                <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="invalid-feedback"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small">Question:</label>
+                                <textarea th:field="*{question}" class="form-control" rows="4" th:errorclass="is-invalid" placeholder="How can we help you?"></textarea>
+                                <div th:if="${#fields.hasErrors('question')}" th:errors="*{question}" class="invalid-feedback"></div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary px-5 py-2">
+                                    Send Message
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>

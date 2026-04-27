@@ -1,0 +1,147 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>My Reservations</title>
+
+    <section>
+        <div class="container mt-5">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0">Your Active Reservations</h2>
+                <a th:if="${active.isEmpty()}" th:href="@{/tours}" class="btn btn-success btn-sm shadow-sm">
+                    <i class="bi bi-search me-1"></i> Find new tour
+                </a>
+            </div>
+
+            <div class="messages-container mb-4">
+                <div th:if="${errorMessage != null}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong class="me-1">Notice:</strong>
+                    <span th:text="${errorMessage}">Error message</span>
+                </div>
+
+                <div th:if="${message != null}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <strong class="me-1">Success:</strong>
+                    <span th:text="${message}">Success message</span>
+                </div>
+            </div>
+
+            <div th:if="${active.isEmpty()}" class="text-center py-5 bg-light rounded border mb-5">
+                <i class="bi bi-calendar-x text-muted display-4"></i>
+                <p class="text-muted h5 mt-3">No active reservations at the moment.</p>
+            </div>
+
+            <div class="table-responsive shadow-sm rounded mb-5" th:if="${!active.isEmpty()}">
+                <table class="table table-hover align-middle mb-0 bg-white">
+                    <thead class="table-dark">
+                    <tr>
+                        <th class="ps-3">Tour Title</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Updated</th>
+                        <th>Created</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${active}">
+                        <td class="ps-3 fw-bold" th:text="${r.tourTitle}"></td>
+                        <td th:text="${r.tourStartDate}"></td>
+                        <td th:text="${r.tourEndDate}"></td>
+                        <td>
+                            <span class="badge rounded-pill shadow-sm py-2 px-3"
+                                  th:classappend="${r.status.name() == 'PENDING' ? 'bg-warning text-dark' : 'bg-info text-white'}"
+                                  th:text="${r.status.value}">
+                            </span>
+                        </td>
+                        <td>
+                            <small class="text-muted" th:if="${r.updatedAt != null}"
+                                   th:text="${#temporals.format(r.updatedAt, 'dd.MM HH:mm')}"></small>
+                            <span th:unless="${r.updatedAt != null}" class="text-muted">-</span>
+                        </td>
+                        <td>
+                            <small class="text-muted" th:text="${#temporals.format(r.createdAt, 'dd.MM HH:mm')}"></small>
+                        </td>
+                        <td class="text-center">
+                            <form th:if="${r.status.name() == 'PENDING'}"
+                                  th:action="@{/reservation/cancel/{id}(id=${r.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Are you sure you want to cancel this reservation?');">
+                                <button class="btn btn-outline-danger btn-sm px-3 shadow-sm">Cancel</button>
+                            </form>
+                            <span class="small text-muted fst-italic" th:unless="${r.status.name() == 'PENDING'}">
+                                Confirmed <i class="bi bi-check2"></i>
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${!canceled.isEmpty()}" class="mt-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold text-danger mb-0"><i class="bi bi-x-circle me-2"></i>Canceled Reservations</h4>
+                    <form th:action="@{/reservation/clear-canceled}" method="post"
+                          onsubmit="return confirm('Delete all canceled reservations from history?');">
+                        <button class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-eraser me-1"></i> Clear History
+                        </button>
+                    </form>
+                </div>
+                <div class="table-responsive rounded shadow-sm border mb-5">
+                    <table class="table table-sm table-hover mb-0 bg-white">
+                        <thead class="table-light text-muted small">
+                        <tr>
+                            <th class="ps-3">Tour</th>
+                            <th>Status</th>
+                            <th>Canceled at</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${canceled}">
+                            <td class="ps-3" th:text="${r.tourTitle}"></td>
+                            <td><span class="badge bg-secondary-subtle text-secondary border" th:text="${r.status.value}"></span></td>
+                            <td class="text-muted" th:text="${#temporals.format(r.updatedAt, 'yyyy-MM-dd HH:mm')}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6" th:if="${!completed.isEmpty()}">
+                    <h5 class="fw-bold text-success mb-3"><i class="bi bi-check-all me-2"></i>Completed Tours</h5>
+                    <div class="table-responsive rounded border shadow-sm">
+                        <table class="table table-sm mb-0 bg-white">
+                            <tbody>
+                            <tr th:each="r : ${completed}">
+                                <td class="ps-3 fw-medium py-2" th:text="${r.tourTitle}"></td>
+                                <td class="text-end pe-3 text-muted">
+                                    <small th:text="${#temporals.format(r.updatedAt, 'dd.MM.yyyy')}"></small>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col-lg-6" th:if="${!rejected.isEmpty()}">
+                    <h5 class="fw-bold text-muted mb-3"><i class="bi bi-slash-circle me-2"></i>Rejected Requests</h5>
+                    <div class="table-responsive rounded border shadow-sm">
+                        <table class="table table-sm mb-0 bg-white">
+                            <tbody>
+                            <tr th:each="r : ${rejected}">
+                                <td class="ps-3 text-muted py-2" th:text="${r.tourTitle}"></td>
+                                <td class="text-end pe-3 text-muted">
+                                    <small th:text="${#temporals.format(r.updatedAt, 'dd.MM.yyyy')}"></small>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+</th:block>

@@ -1,0 +1,35 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>Create New Category - Admin</title>
+
+    <section>
+        <div class="d-flex align-items-center justify-content-center" style="min-height: 75vh;">
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow border-0 p-4">
+                    <h2 class="text-center mb-4 fw-bold">New Category</h2>
+
+                    <div th:if="${nameError != null or dateError != null or categoryError != null}"
+                         class="alert alert-danger alert-dismissible fade show shadow-sm">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <span th:text="${nameError ?: (dateError ?: categoryError)}">Error text</span>
+                    </div>
+
+                    <form th:action="@{/admin/new/category}" th:object="${newCategory}" method="post">
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">Category Name</label>
+                            <input type="text" th:field="*{name}" class="form-control"
+                                   placeholder="e.g. Extreme, Relax, Family" th:errorclass="is-invalid"/>
+
+                            <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="invalid-feedback"></div>
+                            <div th:if="${nameError != null}" class="invalid-feedback d-block" th:text="${nameError}"></div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary py-2">Create</button>
+                            <a th:href="@{/admin/category/list}" class="btn btn-light py-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>

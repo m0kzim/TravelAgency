@@ -1,0 +1,60 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>Hot Package Tours</title>
+
+    <section>
+        <style>.sort-active { background-color: #0d6efd !important; color: white !important; }</style>
+
+        <div class="container mt-4">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <h2 class="mb-0">🔥 Package Tours</h2>
+            </div>
+
+            <div class="row g-2 mb-4">
+                <div class="col-md-3" th:each="sortOpt : ${ {'id','pricePerPerson','startDate','endDate'} }">
+                    <a th:href="@{/tours/package(page=${page.number}, sort=${sortField==sortOpt && sortDir=='asc' ? sortOpt+',desc' : sortOpt+',asc'})}"
+                       class="btn btn-outline-secondary btn-sm w-100"
+                       th:classappend="${sortField==sortOpt} ? ' sort-active' : ''">
+                        <span th:text="${sortOpt == 'id' ? 'Newest' : (sortOpt == 'pricePerPerson' ? 'Price' : 'Date')}"></span>
+                        <span th:text="${sortField==sortOpt ? (sortDir=='asc' ? '↑' : '↓') : ''}"></span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12" th:if="${page.content.isEmpty()}">
+                    <div class="alert alert-light border text-center py-5">No package tours available right now.</div>
+                </div>
+
+                <div class="col-md-4 mb-4" th:each="tour : ${page.content}">
+                    <div class="card h-100 shadow-sm border-0">
+                        <img th:src="@{${tour.imageUrl}}" class="card-img-top" style="height: 200px; object-fit: cover;" onerror="this.src='https://via.placeholder.com/400x200';">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold" th:text="${tour.title}"></h5>
+                            <p class="text-primary fw-bold mb-2">$ <span th:text="${tour.pricePerPerson}"></span> / person</p>
+                            <p class="small text-muted"><i class="bi bi-calendar-event me-1"></i>
+                                <span th:text="|${#temporals.format(tour.startDate,'dd MMM')} - ${#temporals.format(tour.endDate,'dd MMM yyyy')}|"></span>
+                            </p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pb-3">
+                            <a th:href="@{'/tours/' + ${tour.id}}" class="btn btn-primary w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <nav th:if="${page.totalPages > 1}" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/tours/package(page=${page.number-1}, sort=${sortField + ',' + sortDir})}">Prev</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages-1)}" th:classappend="${i == page.number} ? 'active'">
+                        <a class="page-link" th:href="@{/tours/package(page=${i}, sort=${sortField + ',' + sortDir})}" th:text="${i+1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/tours/package(page=${page.number+1}, sort=${sortField + ',' + sortDir})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </section>
+</th:block>

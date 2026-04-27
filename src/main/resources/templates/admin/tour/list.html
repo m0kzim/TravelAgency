@@ -1,0 +1,107 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>Tour Management - Admin</title>
+
+    <section>
+        <div class="container mt-5">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0">Tours Management</h2>
+                <a th:href="@{/}" class="btn btn-outline-secondary btn-sm shadow-sm">
+                    <i class="bi bi-house-door me-1"></i> Back to Home
+                </a>
+            </div>
+
+            <div th:if="${message != null}" class="alert alert-success alert-dismissible fade show shadow-sm">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span th:text="${message}">Success message</span>
+            </div>
+
+            <div th:if="${errorMessage != null}" class="alert alert-danger alert-dismissible fade show shadow-sm">
+                <i class="bi bi-shield-lock-fill me-2"></i>
+                <strong class="me-1">Conflict:</strong>
+                <span th:text="${errorMessage}">Cannot delete entity</span>
+            </div>
+
+            <div class="mb-4 d-flex justify-content-start">
+                <a th:if="${!#lists.isEmpty(categories) and !#lists.isEmpty(cities)}"
+                   th:href="@{/admin/tours/new}" class="btn btn-success shadow-sm px-4 fw-bold">
+                    <i class="bi bi-plus-circle me-2"></i> Add New Tour
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm overflow-hidden">
+                <div class="card-body p-0">
+                    <div th:if="${!#lists.isEmpty(tours)}" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead class="table-dark text-nowrap">
+                            <tr>
+                                <th class="ps-3" width="50">ID</th>
+                                <th width="120">Image</th>
+                                <th style="min-width: 250px;">Tour Details</th>
+                                <th width="90">Price</th>
+                                <th width="130">Location</th>
+                                <th width="160">Dates & Duration</th> <th width="180">Services</th>
+                                <th class="text-center pe-3" width="150">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="tour : ${tours}">
+                                <td class="ps-3 text-muted" th:text="${tour.id}"></td>
+                                <td>
+                                    <img th:src="${tour.imageUrl}" alt="Tour" class="rounded shadow-sm border"
+                                         style="width: 100px; height: 70px; object-fit: cover;"/>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-primary mb-1" th:text="${tour.title}"></div>
+                                    <div class="text-muted small" style="max-width: 280px; line-height: 1.4;" th:text="${tour.description}"></div>
+                                    <span class="badge bg-light text-dark border mt-2" th:text="${tour.categoryName}"></span>
+                                </td>
+                                <td class="fw-bold text-dark" th:text="'$ ' + ${tour.pricePerPerson}"></td>
+                                <td>
+                                    <div class="fw-semibold text-dark" th:text="${tour.cityName}"></div>
+                                    <div class="small text-muted" th:text="${tour.countryName}"></div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-column gap-1">
+                                        <div class="small text-nowrap">
+                                            <span class="text-success"><i class="bi bi-calendar-check me-1"></i> <span th:text="${#temporals.format(tour.startDate,'dd MMM yyyy')}"></span></span><br>
+                                            <span class="text-danger"><i class="bi bi-calendar-x me-1"></i> <span th:text="${#temporals.format(tour.endDate,'dd MMM yyyy')}"></span></span>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-secondary rounded-pill" style="font-size: 0.65rem;" th:text="${tour.tourDuration} + ' days duration'"></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1" style="max-width: 170px;">
+                                        <th:block th:if="${not #lists.isEmpty(tour.additionNames)}">
+                                            <span th:each="service : ${tour.additionNames}"
+                                                  class="badge bg-info-subtle text-dark border border-info-subtle fw-normal"
+                                                  style="font-size: 0.7rem;"
+                                                  th:text="${service}"></span>
+                                        </th:block>
+                                        <th:block th:if="${#lists.isEmpty(tour.additionNames)}">
+                                            <span class="text-muted small italic">NONE</span>
+                                        </th:block>
+                                    </div>
+                                </td>
+                                <td class="text-center pe-3">
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <a th:href="@{'/admin/tours/edit/' + ${tour.id}}"
+                                           class="btn btn-sm btn-outline-primary" style="width: 60px;">Edit</a>
+
+                                        <form th:action="@{'/admin/tours/delete/' + ${tour.id}}" method="post"
+                                              onsubmit="return confirm('Permanently delete this tour?');" class="m-0">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" style="width: 65px;">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>

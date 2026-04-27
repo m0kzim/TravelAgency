@@ -1,0 +1,32 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>Rename Addition - Admin</title>
+
+    <section>
+        <div class="d-flex align-items-center justify-content-center" style="min-height: 75vh;">
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow border-0 p-4 border-top border-warning border-4">
+                    <h2 class="text-center mb-4 fw-bold">Rename Addition</h2>
+
+                    <form th:action="@{/admin/addition/rename/{id}(id=${addition.id})}" th:object="${addition}" method="post">
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Current Name: </label>
+                            <p class="h5 mb-3 fw-bold" th:text="${addition.name}"></p>
+
+                            <label class="form-label small fw-bold">New Name</label>
+                            <input type="text" th:field="*{name}" class="form-control"
+                                   th:attr="placeholder=${addition.name}" th:errorclass="is-invalid"/>
+
+                            <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="invalid-feedback"></div>
+                            <div th:if="${nameError != null}" class="invalid-feedback d-block" th:text="${nameError}"></div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning py-2 fw-bold">Save Changes</button>
+                            <a th:href="@{/admin/addition/list}" class="btn btn-light py-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>

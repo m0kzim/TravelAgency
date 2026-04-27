@@ -1,0 +1,129 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>Create New Tour - Admin</title>
+
+    <section>
+        <div class="container mt-5 mb-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card shadow border-0">
+                        <div class="card-header bg-success text-white py-3 border-0">
+                            <h3 class="mb-0 text-center fw-bold">➕ Create New Tour</h3>
+                        </div>
+                        <div class="card-body p-4 p-md-5">
+                            <form th:action="@{/admin/tours/new}" th:object="${newTour}" method="post">
+
+                                <div th:if="${nameError != null or dateError != null or categoryError != null}"
+                                     class="alert alert-danger alert-dismissible fade show shadow-sm">
+                                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                    <span th:text="${nameError ?: (dateError ?: categoryError)}">Error text</span>
+                                </div>
+
+                                <div class="row g-4">
+                                    <div class="col-md-7">
+                                        <h5 class="border-bottom pb-2 mb-3 fw-bold text-muted">General Information</h5>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Tour Title</label>
+                                            <input type="text" th:field="*{title}" class="form-control" th:errorclass="is-invalid" placeholder="Enter tour name"/>
+                                            <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Description</label>
+                                            <textarea th:field="*{description}" class="form-control" rows="5" placeholder="Describe the journey..."></textarea>
+                                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Price (USD)</label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text">$</span>
+                                                    <input type="number" step="0.01" th:field="*{pricePerPerson}" class="form-control" th:errorclass="is-invalid"/>
+                                                </div>
+                                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('pricePerPerson')}" th:errors="*{pricePerPerson}"></div>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Image URL</label>
+                                                <input type="text" th:field="*{imageUrl}" class="form-control" placeholder="https://..."/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-5">
+                                        <h5 class="border-bottom pb-2 mb-3 fw-bold text-muted">Details & Dates</h5>
+                                        <div class="row mb-3">
+                                            <div class="col-6">
+                                                <label class="form-label small fw-bold">Start Date</label>
+                                                <input type="date" th:field="*{startDate}" class="form-control" th:errorclass="is-invalid"/>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small fw-bold">End Date</label>
+                                                <input type="date" th:field="*{endDate}" class="form-control" th:errorclass="is-invalid"/>
+                                            </div>
+                                            <div class="col-12 mt-2">
+                                                <div th:if="${dateError}" class="text-danger small fw-bold" th:text="${dateError}"></div>
+                                                <div th:if="${durationError}" class="text-danger small fw-bold" th:text="${durationError}"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Category</label>
+                                            <select th:field="*{categoryId}" class="form-select" th:errorclass="is-invalid">
+                                                <option value="" disabled selected>Select category</option>
+                                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                                            </select>
+                                            <div th:if="${categoryError}" th:text="${categoryError}" class="text-danger small mt-1"></div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Location</label>
+                                            <select th:field="*{countryId}" id="countryId" class="form-select mb-2 shadow-sm" onchange="filterCities()">
+                                                <option value="" disabled selected>Select country</option>
+                                                <option th:each="c : ${countries}" th:value="${c.id}" th:text="${c.name}"></option>
+                                            </select>
+                                            <select th:field="*{cityId}" id="cityId" class="form-select shadow-sm">
+                                                <option value="" disabled selected>Select city</option>
+                                                <option th:each="city : ${cities}" th:value="${city.id}" th:text="${city.name}"
+                                                        th:data-country-id="${city.countryId}"></option>
+                                            </select>
+                                            <div th:if="${cityError}" th:text="${cityError}" class="text-danger small mt-1"></div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Additions</label>
+                                            <div class="bg-light p-3 rounded border" style="max-height: 140px; overflow-y: auto;">
+                                                <div th:each="add : ${additions}" class="form-check">
+                                                    <input type="checkbox" th:field="*{additionIds}" th:value="${add.id}" th:id="'add_new_' + ${add.id}" class="form-check-input"/>
+                                                    <label th:for="'add_new_' + ${add.id}" th:text="${add.name}" class="form-check-label small"></label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-center gap-3 mt-4">
+                                    <button type="submit" class="btn btn-success btn-lg px-5 shadow">Create Tour</button>
+                                    <a th:href="@{/admin/tours/list}" class="btn btn-light btn-lg px-5">Cancel</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            function filterCities() {
+                const countrySelect = document.getElementById('countryId');
+                const citySelect = document.getElementById('cityId');
+                const selectedCountry = countrySelect.value;
+                for (let i = 0; i < citySelect.options.length; i++) {
+                    const option = citySelect.options[i];
+                    const countryId = option.getAttribute('data-country-id');
+                    option.style.display = (countryId === selectedCountry || option.value === "") ? 'block' : 'none';
+                }
+                citySelect.value = '';
+            }
+            document.addEventListener('DOMContentLoaded', filterCities);
+        </script>
+    </section>
+</th:block>

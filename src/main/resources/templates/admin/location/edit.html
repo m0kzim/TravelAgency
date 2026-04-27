@@ -1,0 +1,83 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title th:text="'Edit ' + ${country.name}"></title>
+
+    <section>
+        <div class="container mt-5">
+            <div class="row">
+                <div class="col-lg-10 mx-auto">
+
+                    <div class="d-flex justify-content-end mb-3">
+                        <a th:href="@{/admin/location/list}" class="btn btn-outline-secondary btn-sm shadow-sm px-3">
+                            <i class="bi bi-arrow-left me-1"></i> Back to list
+                        </a>
+                    </div>
+
+                    <div class="bg-white p-4 rounded shadow-sm mb-4 border-start border-primary border-4">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+                            <div class="mb-3 mb-md-0">
+                                <small class="text-muted text-uppercase fw-bold">Country Management</small>
+                                <h2 class="fw-bold mb-0" th:text="${country.name}"></h2>
+                            </div>
+                            <div class="d-flex gap-2 justify-content-center justify-content-md-end">
+                                <a th:href="@{/admin/location/rename/country/{id}(id=${country.id})}"
+                                   class="btn btn-outline-primary btn-sm px-3" style="width: 100px;">Rename</a>
+                                <form th:action="@{/admin/location/delete/country/{id}(id=${country.id})}" method="post"
+                                      onsubmit="return confirm('Delete this country?');" class="m-0">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm px-3" style="width: 100px;">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${deleteError}" class="alert alert-danger shadow-sm" th:text="${deleteError}"></div>
+
+                    <div class="mb-3 mt-5 text-start">
+                        <a th:href="@{/admin/location/new/city/{countryId}(countryId=${country.id})}" class="btn btn-success shadow-sm px-4 fw-bold">
+                            <i class="bi bi-plus-circle me-2"></i> Add City
+                        </a>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-dark text-white py-3">
+                            <h4 class="mb-0 fw-bold h5 text-center">Cities in <span th:text="${country.name}"></span></h4>
+                        </div>
+                        <div class="card-body p-0">
+                            <div th:if="${#lists.isEmpty(country.cities)}" class="text-center py-5">
+                                <p class="text-muted mb-0">No cities added to this country yet.</p>
+                            </div>
+
+                            <div th:if="${!#lists.isEmpty(country.cities)}" class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 text-center">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th width="100">ID</th>
+                                        <th>City Name</th>
+                                        <th width="200">Actions</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="city : ${country.cities}">
+                                        <td class="text-muted" th:text="${city.id}"></td>
+                                        <td class="fw-bold text-primary" th:text="${city.name}"></td>
+                                        <td>
+                                            <div class="d-flex justify-content-center gap-1">
+                                                <a th:href="@{/admin/location/rename/city/{id}(id=${city.id})}"
+                                                   class="btn btn-sm btn-outline-primary" style="width: 75px;">Rename</a>
+
+                                                <form th:action="@{/admin/location/delete/city/{id}(id=${city.id})}" method="post" class="m-0" onsubmit="return confirm('Delete city?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" style="width: 75px;">Delete</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>

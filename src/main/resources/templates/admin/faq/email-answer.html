@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f9fafb; margin: 0; padding: 0; }
+        .wrapper { width: 100%; background-color: #f9fafb; padding-bottom: 40px; }
+        .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; margin-top: 40px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+        .header { background-color: #0d6efd; padding: 35px 20px; text-align: center; color: #ffffff; }
+        .header h2 { margin: 0; font-size: 24px; }
+        .content { padding: 40px 30px; }
+        .intro-text { font-size: 16px; color: #4b5563; margin-bottom: 25px; line-height: 1.5; }
+        .message-box { border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 20px; }
+        .box-title { background-color: #f8f9fa; padding: 8px 15px; font-size: 11px; font-weight: bold; color: #9ca3af; text-transform: uppercase; border-bottom: 1px solid #e5e7eb; border-radius: 8px 8px 0 0; }
+        .box-body { padding: 15px; font-size: 15px; color: #1f2937; line-height: 1.6; }
+        .answer-highlight { border-left: 4px solid #10b981; }
+        .footer { padding: 30px; text-align: center; font-size: 13px; color: #9ca3af; border-top: 1px solid #f3f4f6; background-color: #ffffff; }
+        .admin-note { margin-top: 25px; font-size: 13px; font-style: italic; color: #6b7280; text-align: right; border-top: 1px dashed #e5e7eb; padding-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="container">
+        <div class="header">
+            <h2>Travel Agency</h2>
+            <p style="margin: 5px 0 0; opacity: 0.9;">Support Service</p>
+        </div>
+
+        <div class="content">
+            <p class="intro-text">Hello! We have processed your request. Here are the details:</p>
+
+            <div class="message-box">
+                <div class="box-title">Your Question</div>
+                <div class="box-body" th:text="${question}">Question will appear here</div>
+            </div>
+
+            <div class="message-box answer-highlight">
+                <div class="box-title" style="color: #059669;">Our Answer</div>
+                <div class="box-body" th:text="${answer}">Answer will appear here</div>
+            </div>
+
+            <p class="intro-text" style="margin-top: 30px;">Best regards,<br><strong>Travel Agency Team</strong></p>
+
+            <div class="admin-note">
+                Processed by: <strong th:text="${answeredBy}">Administrator</strong>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p style="margin: 0 0 10px 0;"><strong>Travel Agency Inc.</strong></p>
+            <p style="margin: 0;">📍 Kyiv, Ukraine | 📞 +380 00 000 00 00</p>
+            <p style="margin-top: 15px; font-size: 11px;">You received this email because you submitted a question on our website.</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>Add City</title>
+    <section>
+        <div class="d-flex align-items-center justify-content-center" style="min-height: 75vh;">
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow border-0 p-4">
+                    <h2 class="text-center h3 mb-2 fw-bold">Add City</h2>
+                    <p class="text-center text-muted mb-4" th:text="'to ' + ${country.name}"></p>
+
+                    <div th:if="${nameError != null or dateError != null or categoryError != null}"
+                         class="alert alert-danger alert-dismissible fade show shadow-sm">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <span th:text="${nameError ?: (dateError ?: categoryError)}">Error text</span>
+                    </div>
+
+                    <form th:action="@{/admin/location/new/city/{id}(id=${country.id})}" th:object="${newCity}" method="post">
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">City Name</label>
+                            <input type="text" th:field="*{name}" class="form-control shadow-sm" th:errorclass="is-invalid" placeholder="e.g. Kyiv"/>
+                            <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="invalid-feedback"></div>
+                            <div th:if="${nameError != null}" class="invalid-feedback d-block" th:text="${nameError}"></div>
+                        </div>
+                        <input type="hidden" th:field="*{countryId}"/>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success py-2 fw-bold">Save City</button>
+                            <a th:href="@{/admin/location/list}" class="btn btn-light py-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>

@@ -1,0 +1,52 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>My Profile</title>
+
+    <section>
+        <div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+            <div class="row w-100 justify-content-center">
+                <div class="col-md-8 col-lg-5"> <div class="card shadow-lg border-0">
+                    <div class="card-header bg-white py-3 border-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0 fw-bold">My Profile</h4>
+                            <div class="btn-group">
+                                <a th:href="@{/profile/edit}" class="btn btn-warning btn-sm">Edit</a>
+                                <a th:if="${!hasOwnPassword}" th:href="@{/profile/password}" class="btn btn-success btn-sm">Set Pass</a>
+                                <a th:if="${hasOwnPassword}" th:href="@{/profile/password}" class="btn btn-primary btn-sm">Change Pass</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <div th:if="${message != null}" class="alert alert-success alert-dismissible fade show mb-4 border-0 shadow-sm" role="alert">
+                            <i class="bi bi-check-circle me-2"></i>
+                            <span th:text="${message}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+
+                        <div class="profile-info" th:object="${profile}">
+                            <div class="row mb-3 align-items-center">
+                                <div class="col-4 fw-bold text-muted small text-uppercase">First Name</div>
+                                <div class="col-8 fs-5 fw-medium" th:text="*{firstName}">John</div>
+                            </div>
+                            <div class="row mb-3 align-items-center">
+                                <div class="col-4 fw-bold text-muted small text-uppercase">Last Name</div>
+                                <div class="col-8 fs-5 fw-medium" th:text="*{lastName}">Doe</div>
+                            </div>
+                            <div class="row mb-3 align-items-center">
+                                <div class="col-4 fw-bold text-muted small text-uppercase">Email</div>
+                                <div class="col-8 text-primary" th:text="*{email}">john@example.com</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4 opacity-25">
+
+                        <div class="text-center">
+                            <a th:href="@{/}" class="btn btn-light px-4 border">Back to Home</a>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>

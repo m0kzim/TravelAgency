@@ -1,0 +1,24 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>Rename City</title>
+    <section>
+        <div class="d-flex align-items-center justify-content-center" style="min-height: 75vh;">
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow border-0 p-4 border-top border-warning border-4">
+                    <h2 class="text-center mb-4 fw-bold h4">Rename City</h2>
+                    <form th:action="@{/admin/location/rename/city/{id}(id=${city.id})}" th:object="${city}" method="post">
+                        <div class="mb-4 text-center">
+                            <small class="text-muted d-block mb-1 uppercase">New name for city ID: <span th:text="${city.id}"></span></small>
+                            <input type="text" th:field="*{name}" class="form-control form-control-lg text-center shadow-sm" th:errorclass="is-invalid"/>
+                            <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="invalid-feedback"></div>
+                        </div>
+                        <input type="hidden" th:field="*{id}"/><input type="hidden" th:field="*{countryId}"/>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary py-2">Save Changes</button>
+                            <a th:href="@{/admin/location/edit/{id}(id=${city.countryId})}" class="btn btn-light py-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>

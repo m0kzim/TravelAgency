@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <style>
+        /* Сповіщення поверх контенту - гарантує відсутність зсувів сторінки */
+        #nav-alert-container {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 60px; /* Приблизна висота навбару */
+            z-index: 2000;
+            pointer-events: none;
+        }
+        #nav-alert {
+            pointer-events: auto;
+            max-width: 500px;
+            margin: 0 auto;
+            border-radius: 50px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .admin-select {
+            min-width: 175px !important;
+        }
+        /* Збільшена ширина для FAQ */
+        .faq-select-wide {
+            min-width: 220px !important;
+        }
+        /* Стиль для адмін навбару без синьої лінії */
+        .admin-navbar-border {
+            border-bottom: 1px solid #343a40 !important;
+        }
+    </style>
+</head>
+<body>
+
+<nav th:fragment="navbar">
+    <th:block th:if="${session.viewMode == 'ADMIN'}">
+        <div th:replace="~{fragments/navbar :: adminNavbar}"></div>
+    </th:block>
+    <th:block th:if="${session.viewMode != 'ADMIN'}">
+        <div th:replace="~{fragments/navbar :: userNavbar}"></div>
+    </th:block>
+
+    <div th:if="${navMessage}" id="nav-alert-container">
+        <div id="nav-alert" class="alert alert-info text-center py-2 fade show" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <span th:text="${navMessage}"></span>
+        </div>
+    </div>
+
+    <script>
+        setTimeout(function() {
+            let alert = document.getElementById('nav-alert');
+            if (alert) {
+                alert.style.transition = "opacity 0.6s ease, transform 0.6s ease";
+                alert.style.opacity = "0";
+                alert.style.transform = "translateY(-10px)";
+                setTimeout(() => {
+                    let container = document.getElementById('nav-alert-container');
+                    if(container) container.remove();
+                }, 600);
+            }
+        }, 5000);
+    </script>
+</nav>
+
+<nav th:fragment="userNavbar" class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top py-2">
+    <div class="container-fluid">
+
+        <div class="d-flex align-items-center" style="min-width: 380px;">
+            <a class="navbar-brand fw-bold text-primary mb-0 d-flex align-items-center" href="/">
+                <i class="bi bi-airplane-engines-fill me-2"></i>Travel Agency
+            </a>
+
+            <div sec:authorize="hasRole('ADMIN')" class="ms-3 ps-3 border-start border-2 d-flex align-items-center">
+                <form th:action="@{/mode/admin}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold shadow-sm d-flex align-items-center" style="font-size: 0.75rem; height: 32px;">
+                        <i class="bi bi-shield-lock-fill me-1"></i> GET ADMIN VIEW
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="collapse navbar-collapse justify-content-center">
+            <div class="navbar-nav gap-4">
+                <a class="nav-link fw-semibold" th:href="@{/tours}">Search</a>
+                <a class="nav-link fw-semibold" th:href="@{/tours/package}">Packages</a>
+                <a class="nav-link fw-semibold" th:href="@{/about-us}">About</a>
+                <a class="nav-link fw-semibold" th:href="@{/faq}">FAQ</a>
+                <a class="nav-link fw-semibold" th:href="@{/contact}">Contact</a>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-end" style="min-width: 380px;">
+            <div sec:authorize="isAnonymous()" class="d-flex align-items-center gap-2">
+                <a class="btn btn-light btn-sm px-4 rounded-pill border d-flex align-items-center" th:href="@{/login}" style="height: 32px;">Login</a>
+                <a class="btn btn-primary btn-sm px-4 rounded-pill shadow-sm d-flex align-items-center" th:href="@{/register}" style="height: 32px;">Register</a>
+            </div>
+
+            <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-3">
+                <a class="nav-link small fw-bold text-secondary d-flex align-items-center mb-0" th:href="@{/reservation/my}" style="height: 32px;">My Tours</a>
+                <a class="nav-link small fw-bold text-dark d-flex align-items-center mb-0" th:href="@{/profile}" style="height: 32px;">Profile</a>
+
+                <form th:action="@{/logout}" method="post" onsubmit="return confirm('Are you sure?');" class="m-0">
+                    <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3 shadow-sm d-flex align-items-center" style="height: 32px;">
+                        <i class="bi bi-box-arrow-right me-1"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<nav th:fragment="adminNavbar" class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top py-2 shadow admin-navbar-border">
+    <div class="container-fluid">
+
+        <div class="d-flex align-items-center" style="min-width: 380px;">
+            <a class="navbar-brand fw-bold text-info mb-0 d-flex align-items-center" href="/">
+                <i class="bi bi-speedometer2 me-2"></i>Admin Panel
+            </a>
+
+            <div class="ms-3 ps-3 border-start border-secondary d-flex align-items-center">
+                <form th:action="@{/mode/user}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-info btn-sm rounded-pill px-3 fw-bold text-dark shadow-sm d-flex align-items-center" style="font-size: 0.75rem; height: 32px;">
+                        <i class="bi bi-person-bounding-box me-1"></i> BACK TO USER SITE
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="collapse navbar-collapse justify-content-center">
+            <div class="d-flex gap-2">
+                <select class="form-select form-select-sm bg-dark text-white border-secondary admin-select" onchange="location=this.value">
+                    <option selected disabled>📊 Management</option>
+                    <option th:value="@{/admin/reservation/list}">Reservations List</option>
+                    <option th:value="@{/admin/tours/list}">Tours Control</option>
+                    <option th:value="@{/admin/user/list}">User Database</option>
+                </select>
+
+                <select class="form-select form-select-sm bg-dark text-white border-secondary admin-select" onchange="location=this.value">
+                    <option selected disabled>⚙️ Tour Settings</option>
+                    <option th:value="@{/admin/addition/list}">Extra Additions</option>
+                    <option th:value="@{/admin/category/list}">Tour Categories</option>
+                    <option th:value="@{/admin/location/list}">Service Locations</option>
+                </select>
+
+                <select class="form-select form-select-sm bg-dark text-white border-secondary faq-select-wide" onchange="location=this.value">
+                    <option selected disabled>❓ Support / FAQ</option>
+                    <option th:value="@{/admin/faq/list}">Manage All Requests</option>
+                    <option th:value="@{/faq}">View Public FAQ</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-end" style="min-width: 380px;">
+            <a class="nav-link small fw-bold text-white-50 d-flex align-items-center me-3 mb-0" th:href="@{/profile}" style="height: 32px;">Admin Profile</a>
+            <form th:action="@{/logout}" method="post" onsubmit="return confirm('Logout from admin?');" class="m-0">
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold d-flex align-items-center" style="height: 32px;">
+                    <i class="bi bi-power me-1"></i> LOGOUT
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>

@@ -1,0 +1,244 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>FAQ Management - Admin</title>
+
+    <section>
+        <div class="container mt-4">
+
+            <div th:if="${faqInfo}" class="alert alert-success alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                    <span th:text="${faqInfo}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0 text-dark">FAQ Requests</h2>
+                <a th:href="@{/}" class="btn btn-outline-secondary btn-sm shadow-sm">
+                    <i class="bi bi-house-door me-1"></i> Back Home
+                </a>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4 overflow-hidden">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-patch-question me-2"></i>New Requests</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${#lists.isEmpty(pending)}" class="text-center py-5">
+                        <p class="text-muted mb-0">No pending requests.</p>
+                    </div>
+                    <div th:if="${!#lists.isEmpty(pending)}" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 text-center">
+                            <thead class="table-dark">
+                            <tr>
+                                <th class="text-start ps-4" width="220">Sender Email</th>
+                                <th>Question</th>
+                                <th width="180">Received</th>
+                                <th width="120">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="faq : ${pending}">
+                                <td class="text-start ps-4 fw-medium text-muted text-nowrap" th:text="${faq.email}"></td>
+                                <td><span class="d-inline-block text-truncate text-dark" style="max-width: 300px;" th:text="${faq.question}"></span></td>
+                                <td class="small text-secondary text-nowrap" th:text="${#temporals.format(faq.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary px-3 shadow-sm"
+                                            data-bs-toggle="modal" data-bs-target="#answerModal"
+                                            th:attr="data-id=${faq.id}, data-email=${faq.email}, data-question=${faq.question}">
+                                        Answer
+                                    </button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-5 opacity-25">
+
+            <div class="d-flex justify-content-between align-items-end mb-3">
+                <h4 class="fw-bold mb-0 text-secondary">Completed History</h4>
+                <button th:if="${!#lists.isEmpty(completed)}"
+                        type="button"
+                        class="btn btn-outline-danger btn-sm shadow-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmDeleteModal"
+                        th:attr="data-action=@{/admin/faq/clear-completed}, data-message='Are you sure you want to clear the entire history?'">
+                    <i class="bi bi-trash me-1"></i> Clear All History
+                </button>
+            </div>
+
+            <div class="card shadow-sm border-0 bg-light overflow-hidden mb-5">
+                <div class="card-body p-0">
+                    <div th:if="${#lists.isEmpty(completed)}" class="text-center py-4">
+                        <p class="text-muted mb-0">History is empty.</p>
+                    </div>
+                    <div th:if="${!#lists.isEmpty(completed)}" class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 text-center">
+                            <thead class="table-secondary small text-uppercase">
+                            <tr>
+                                <th class="text-start ps-4" width="200">Sender</th>
+                                <th>Question</th>
+                                <th>Our Answer</th>
+                                <th width="180">Timeline</th>
+                                <th width="180">Answered By</th>
+                                <th width="100">Details</th>
+                                <th width="100">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="faq : ${completed}">
+                                <td class="text-start ps-4 small text-muted text-nowrap" th:text="${faq.email}"></td>
+                                <td><span class="d-inline-block text-truncate small" style="max-width: 150px;" th:text="${faq.question}"></span></td>
+                                <td><span class="d-inline-block text-truncate small text-success" style="max-width: 150px;" th:text="${faq.answer}"></span></td>
+                                <td class="small text-secondary text-nowrap">
+                                    <span th:text="${#temporals.format(faq.createdAt, 'dd.MM.yy')}"></span> |
+                                    <span class="text-success fw-bold" th:text="${#temporals.format(faq.updatedAt, 'dd.MM.yy')}"></span>
+                                </td>
+                                <td><span class="small fw-bold" th:text="${faq.answeredBy != null ? faq.answeredBy.lastName + ' ' + faq.answeredBy.firstName : 'Admin'}"></span></td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-info px-3"
+                                            data-bs-toggle="modal" data-bs-target="#detailsModal"
+                                            th:attr="data-email=${faq.email}, data-question=${faq.question}, data-answer=${faq.answer},
+                                                     data-created=${#temporals.format(faq.createdAt, 'dd.MM.yyyy HH:mm')},
+                                                     data-updated=${#temporals.format(faq.updatedAt, 'dd.MM.yyyy HH:mm')},
+                                                     data-admin-name=${faq.answeredBy != null ? faq.answeredBy.lastName + ' ' + faq.answeredBy.firstName : 'N/A'},
+                                                     data-admin-email=${faq.answeredBy != null ? faq.answeredBy.email : 'N/A'}">
+                                        View
+                                    </button>
+                                </td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger px-3"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#confirmDeleteModal"
+                                            th:attr="data-action=@{/admin/faq/delete/{id}(id=${faq.id})}, data-message='Delete this record permanently?'">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="answerModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg">
+                    <form id="answerForm" th:action="@{/admin/faq/answer/0}" method="post">
+                        <div class="modal-header bg-primary text-white border-0">
+                            <h5 class="modal-title fw-bold">Answer Request</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            <div class="mb-3">
+                                <label class="form-label small text-muted fw-bold text-uppercase">To:</label>
+                                <input type="text" class="form-control-plaintext fw-bold py-0 text-primary" id="faq-email" readonly>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label small text-muted fw-bold text-uppercase">Question:</label>
+                                <div id="faq-question" class="p-3 bg-light rounded border overflow-auto small text-dark" style="height: 120px; white-space: pre-wrap;"></div>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label small text-muted fw-bold text-uppercase">Your Response:</label>
+                                <textarea class="form-control border-primary shadow-sm" name="answer" rows="5" required maxlength="255" placeholder="Type your answer..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 p-4 pt-0">
+                            <button type="submit" class="btn btn-primary w-100 fw-bold py-2">Send Answer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header bg-dark text-white shadow-sm">
+                        <h5 class="modal-title fw-bold">Request Review</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="row">
+                            <div class="col-md-5 border-end">
+                                <div class="d-flex flex-column gap-3">
+                                    <div><label class="small text-muted fw-bold text-uppercase">Sender</label><p class="small fw-bold text-primary mb-0" id="det-email"></p></div>
+                                    <div><label class="small text-muted fw-bold text-uppercase">Created At</label><p class="small mb-0" id="det-created"></p></div>
+                                    <div><label class="small text-muted fw-bold text-uppercase">Answered By</label><p class="small fw-bold mb-0" id="det-admin-name"></p><p class="small text-muted mb-0" id="det-admin-email"></p></div>
+                                    <div><label class="small text-muted fw-bold text-uppercase text-success">Completed On</label><p class="small fw-bold text-success mb-0" id="det-updated"></p></div>
+                                </div>
+                            </div>
+                            <div class="col-md-7 ps-4">
+                                <div class="mb-3"><label class="small text-muted fw-bold mb-2 text-uppercase">Question:</label><div id="det-question" class="p-3 bg-light border rounded small" style="height: 140px; overflow-y: auto; white-space: pre-wrap;"></div></div>
+                                <div><label class="small text-muted fw-bold mb-2 text-uppercase">Answer:</label><div id="det-answer" class="p-3 bg-white border border-success-subtle rounded small" style="height: 140px; overflow-y: auto; white-space: pre-wrap;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-body text-center p-4">
+                        <div class="text-danger mb-3"><i class="bi bi-exclamation-circle fs-1"></i></div>
+                        <h5 class="fw-bold">Are you sure?</h5>
+                        <p class="text-muted small" id="deleteModalMessage"></p>
+                        <form id="deleteForm" th:action="@{/admin/faq/clear-completed}" method="post">
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-danger py-2 fw-bold">Confirm</button>
+                                <button type="button" class="btn btn-light py-2" data-bs-dismiss="modal">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                // 1. Answer Modal Logic
+                const answerModal = document.getElementById('answerModal');
+                if (answerModal) {
+                    answerModal.addEventListener('show.bs.modal', function (event) {
+                        const b = event.relatedTarget;
+                        document.getElementById('faq-email').value = b.getAttribute('data-email');
+                        document.getElementById('faq-question').textContent = b.getAttribute('data-question');
+                        document.getElementById('answerForm').action = '/admin/faq/answer/' + b.getAttribute('data-id');
+                    });
+                }
+
+                // 2. Details Modal Logic
+                const detailsModal = document.getElementById('detailsModal');
+                if (detailsModal) {
+                    detailsModal.addEventListener('show.bs.modal', function (event) {
+                        const b = event.relatedTarget;
+                        document.getElementById('det-email').textContent = b.getAttribute('data-email');
+                        document.getElementById('det-question').textContent = b.getAttribute('data-question');
+                        document.getElementById('det-answer').textContent = b.getAttribute('data-answer');
+                        document.getElementById('det-created').textContent = b.getAttribute('data-created');
+                        document.getElementById('det-updated').textContent = b.getAttribute('data-updated');
+                        document.getElementById('det-admin-name').textContent = b.getAttribute('data-admin-name');
+                        document.getElementById('det-admin-email').textContent = b.getAttribute('data-admin-email');
+                    });
+                }
+
+                // 3. Confirm Delete Logic
+                const confirmDeleteModal = document.getElementById('confirmDeleteModal');
+                if (confirmDeleteModal) {
+                    confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+                        const b = event.relatedTarget;
+                        document.getElementById('deleteForm').action = b.getAttribute('data-action');
+                        document.getElementById('deleteModalMessage').textContent = b.getAttribute('data-message');
+                    });
+                }
+            });
+        </script>
+    </section>
+</th:block>

@@ -1,0 +1,174 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>Available Tours</title>
+
+    <section>
+        <div class="container mt-5">
+
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <h2 class="fw-bold m-0 text-dark">Available Tours</h2>
+
+                <div class="dropdown">
+                    <button class="btn btn-white border dropdown-toggle shadow-sm px-3" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-sort-down me-1 text-primary"></i>
+                        <span th:if="${sortField == 'id' && sortDir == 'desc'}">Newest First</span>
+                        <span th:if="${sortField == 'id' && sortDir == 'asc'}">Oldest First</span>
+                        <span th:if="${sortField == 'startDate' && sortDir == 'asc'}">Earliest Date</span>
+                        <span th:if="${sortField == 'startDate' && sortDir == 'desc'}">Latest Date</span>
+                        <span th:if="${sortField == 'pricePerPerson' && sortDir == 'asc'}">Price: Low to High</span>
+                        <span th:if="${sortField == 'pricePerPerson' && sortDir == 'desc'}">Price: High to Low</span>
+                        <span th:if="${sortField == null || sortField == ''}">Sort by</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        <li><a class="dropdown-item" th:href="@{/tours(sort='id,desc', categoryIds=${filters.categoryIds}, countryId=${filters.countryId}, cityId=${filters.cityId}, minPrice=${filters.minPrice}, maxPrice=${filters.maxPrice}, additionIds=${filters.additionIds})}">Newest First</a></li>
+                        <li><a class="dropdown-item" th:href="@{/tours(sort='id,asc', categoryIds=${filters.categoryIds}, countryId=${filters.countryId}, cityId=${filters.cityId}, minPrice=${filters.minPrice}, maxPrice=${filters.maxPrice}, additionIds=${filters.additionIds})}">Oldest First</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/tours(sort='startDate,asc', categoryIds=${filters.categoryIds}, countryId=${filters.countryId}, cityId=${filters.cityId}, minPrice=${filters.minPrice}, maxPrice=${filters.maxPrice}, additionIds=${filters.additionIds})}">Earliest Date</a></li>
+                        <li><a class="dropdown-item" th:href="@{/tours(sort='startDate,desc', categoryIds=${filters.categoryIds}, countryId=${filters.countryId}, cityId=${filters.cityId}, minPrice=${filters.minPrice}, maxPrice=${filters.maxPrice}, additionIds=${filters.additionIds})}">Latest Date</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/tours(sort='pricePerPerson,asc', categoryIds=${filters.categoryIds}, countryId=${filters.countryId}, cityId=${filters.cityId}, minPrice=${filters.minPrice}, maxPrice=${filters.maxPrice}, additionIds=${filters.additionIds})}">Price: Low to High</a></li>
+                        <li><a class="dropdown-item" th:href="@{/tours(sort='pricePerPerson,desc', categoryIds=${filters.categoryIds}, countryId=${filters.countryId}, cityId=${filters.cityId}, minPrice=${filters.minPrice}, maxPrice=${filters.maxPrice}, additionIds=${filters.additionIds})}">Price: High to Low</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-3">
+                    <form th:action="@{/tours}" method="get" th:object="${filters}" class="card p-4 shadow-sm border-0 bg-light">
+                        <h5 class="fw-bold mb-4">Filters</h5>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted">Destination</label>
+                            <select id="countrySelect" class="form-select shadow-none mb-2" th:field="*{countryId}">
+                                <option value="">All Countries</option>
+                                <option th:each="c : ${countries}" th:value="${c.id}" th:text="${c.name}"></option>
+                            </select>
+                            <select id="citySelect" class="form-select shadow-none" th:field="*{cityId}">
+                                <option value="">All Cities</option>
+                                <option th:each="ct : ${cities}" th:value="${ct.id}" th:data-country-id="${ct.countryId}" th:text="${ct.name}"></option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted">Price Range</label>
+                            <div class="input-group">
+                                <input type="number" placeholder="Min" th:field="*{minPrice}" class="form-control shadow-none">
+                                <input type="number" placeholder="Max" th:field="*{maxPrice}" class="form-control shadow-none">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted d-block">Categories</label>
+                            <div style="column-count: 2; column-gap: 10px; min-height: 20px;">
+                                <div th:each="c : ${categories}" class="form-check mb-1" style="break-inside: avoid;">
+                                    <input class="form-check-input shadow-none" type="checkbox" th:field="*{categoryIds}" th:value="${c.id}" th:id="'cat'+${c.id}">
+                                    <label class="form-check-label small text-truncate d-block" th:for="'cat'+${c.id}" th:text="${c.name}" th:title="${c.name}"></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted d-block">Extra Services</label>
+                            <div style="column-count: 2; column-gap: 10px; min-height: 20px;">
+                                <div th:each="a : ${additions}" class="form-check mb-1" style="break-inside: avoid;">
+                                    <input class="form-check-input shadow-none" type="checkbox" th:field="*{additionIds}" th:value="${a.id}" th:id="'add'+${a.id}">
+                                    <label class="form-check-label small text-truncate d-block" th:for="'add'+${a.id}" th:text="${a.name}" th:title="${a.name}"></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary fw-bold" type="submit">Apply Filters</button>
+                            <a th:href="@{/tours}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-lg-9">
+
+                    <div th:if="${#lists.isEmpty(tours)}" class="text-center py-5 border rounded bg-light shadow-sm">
+                        <i class="bi bi-search text-muted mb-3" style="font-size: 3rem;"></i>
+                        <p class="text-muted mb-0 fw-bold">No tours found matching your search.</p>
+                        <a th:href="@{/tours}" class="btn btn-link text-decoration-none">Clear all filters</a>
+                    </div>
+
+                    <div th:each="tour : ${tours}" class="card border-0 shadow-sm mb-4 overflow-hidden position-relative">
+                        <div class="row g-0">
+                            <div class="col-md-4">
+                                <img th:src="${tour.imageUrl != null ? tour.imageUrl : '/img/no-image.jpg'}" class="w-100 h-100" style="object-fit: cover; min-height: 220px;" alt="tour">
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card-body p-4 d-flex flex-column h-100">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <h4 class="fw-bold mb-1">
+                                            <a th:href="@{/tours/{id}(id=${tour.id})}" class="text-decoration-none text-dark stretched-link" th:text="${tour.title}"></a>
+                                        </h4>
+                                        <span class="h4 fw-bold text-primary mb-0" th:text="${tour.pricePerPerson + ' $'}"></span>
+                                    </div>
+
+                                    <p class="text-muted small mb-2">
+                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                                        <span th:text="${tour.cityName + ', ' + tour.countryName}"></span>
+                                    </p>
+
+                                    <p class="text-secondary small mb-2" th:text="${#strings.abbreviate(tour.description, 180)}"></p>
+
+                                    <div class="mb-2">
+                                        <span class="badge bg-primary-subtle text-primary border-0 fw-bold" th:text="${tour.categoryName}"></span>
+                                    </div>
+
+                                    <div class="mb-3" th:if="${not #lists.isEmpty(tour.additionNames)}">
+                                        <span th:each="name : ${tour.additionNames}" class="badge border text-muted fw-normal me-1 bg-white shadow-xs" th:text="${name}"></span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+                                        <div class="bg-light border rounded px-3 py-1 shadow-xs">
+                                            <i class="bi bi-calendar3 text-primary me-2"></i>
+                                            <span class="fw-bold text-dark small" th:text="${#temporals.format(tour.startDate, 'dd MMM')}"></span>
+                                            <span class="mx-1 text-muted">—</span>
+                                            <span class="fw-bold text-dark small" th:text="${#temporals.format(tour.endDate, 'dd MMM yyyy')}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${page.totalPages > 1}" class="d-flex justify-content-center align-items-center gap-4 mt-5 pb-4">
+                        <a class="btn btn-outline-secondary px-3 shadow-sm"
+                           th:classappend="${page.first} ? 'disabled' : ''"
+                           th:href="${!page.first} ? @{/tours(page=${page.number - 1}, size=${page.size}, sort=${sortField + ',' + sortDir}, categoryIds=${filters.categoryIds}, countryId=${filters.countryId}, cityId=${filters.cityId}, minPrice=${filters.minPrice}, maxPrice=${filters.maxPrice}, additionIds=${filters.additionIds})} : '#'">
+                            <i class="bi bi-chevron-left"></i> Prev
+                        </a>
+
+                        <span class="fw-bold text-muted bg-white border rounded px-3 py-2 shadow-sm">
+                            Page <span class="text-primary" th:text="${page.number + 1}"></span> of <span th:text="${page.totalPages}"></span>
+                        </span>
+
+                        <a class="btn btn-outline-secondary px-3 shadow-sm"
+                           th:classappend="${page.last} ? 'disabled' : ''"
+                           th:href="${!page.last} ? @{/tours(page=${page.number + 1}, size=${page.size}, sort=${sortField + ',' + sortDir}, categoryIds=${filters.categoryIds}, countryId=${filters.countryId}, cityId=${filters.cityId}, minPrice=${filters.minPrice}, maxPrice=${filters.maxPrice}, additionIds=${filters.additionIds})} : '#'">
+                            Next <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const country = document.getElementById("countrySelect");
+                const city = document.getElementById("citySelect");
+                const filterCities = () => {
+                    const id = country.value;
+                    [...city.options].forEach(o => {
+                        if (!o.value) return;
+                        o.hidden = id && o.dataset.countryId !== id;
+                    });
+                };
+                country.addEventListener("change", () => { city.value = ""; filterCities(); });
+                filterCities();
+            });
+        </script>
+    </section>
+</th:block>

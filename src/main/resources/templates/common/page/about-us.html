@@ -1,0 +1,52 @@
+<th:block th:replace="~{layout/layout :: mainLayout(~{::title}, ~{::section})}">
+    <title>About Us - TravelAgency</title>
+
+    <section>
+        <div class="container mt-5">
+            <div class="row justify-content-center">
+                <div class="col-md-10 col-lg-8 text-center">
+                    <h1 class="display-5 fw-bold mb-4">About Us</h1>
+                    <p class="lead text-muted mb-4 px-3">
+                        Welcome to TravelAgency! We are dedicated to providing the best tours and travel experiences.
+                        Our mission is to make your journey unforgettable, safe, and enjoyable.
+                    </p>
+                    <hr class="my-4 w-25 mx-auto">
+                    <p class="mb-4 px-3">
+                        Founded by travel enthusiasts, our agency focuses on unique locations,
+                        quality service, and customer satisfaction. Every trip is a new story.
+                    </p>
+
+                    <div class="row mt-5">
+                        <div class="col-md-4 mb-4">
+                            <div class="p-4 border rounded h-100">
+                                <i class="bi bi-geo-alt fs-1 text-primary mb-3"></i>
+                                <h5 class="fw-bold">Unique Locations</h5>
+                                <p class="text-muted small">Discover hidden gems and popular destinations worldwide.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="p-4 border rounded h-100">
+                                <i class="bi bi-shield-check fs-1 text-success mb-3"></i>
+                                <h5 class="fw-bold">Safe & Secure</h5>
+                                <p class="text-muted small">Your safety is our top priority with certified guides.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="p-4 border rounded h-100">
+                                <i class="bi bi-emoji-smile fs-1 text-warning mb-3"></i>
+                                <h5 class="fw-bold">Best Experience</h5>
+                                <p class="text-muted small">Memorable journeys with personalized attention.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5">
+                        <a th:href="@{/tours}" class="btn btn-primary btn-lg px-5 rounded-pill shadow">
+                            <i class="bi bi-search me-2"></i>Explore Tours
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
